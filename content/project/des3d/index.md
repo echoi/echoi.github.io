@@ -16,11 +16,13 @@ tags:
 - Non-linear rheologies
 - rate-and-state friction
 - Adaptive Mesh Refinement
+- Poromechanics
+- Anisotropy
 categories:
 - research, geodynamic code development
 
 date: ""
-lastmod: "2023-12-13"
+lastmod: "2026-12-17"
 featured: true
 draft: false
 
@@ -80,8 +82,15 @@ With the CUDA version, a three-dimensional model for core complex formation show
 
 In additional to its core function to simulate large deformation in temperature-dependent elasto-visco-plastic material, we are adding other useful capabilities:
 
-- **Rate-and-state friction law** by [Tong and Lavier (Nature Comm., 2018)](https://dx.doi.org/10.1038/s41467-018-06390-z). With this new friction law, we can better model an entire earthquake cycle as well as the consequences of its numerous repetition.
+- **Rate-and-state friction law** by [Tong and Lavier (Nature Comm., 2018)](https://dx.doi.org/10.1038/s41467-018-06390-z). With this new friction law, we can better model an entire earthquake cycle as well as the consequences of its numerous repetition. Slip rate can now be measured from the strain-rate invariant, and the state evolution is controlled through the timestep.
 {{< figure src="/img/EqCycle.png" title="Earthquake cycles modeled with a rate-and-friction law implemented in DES3D" >}}
+- **Poromechanics and groundwater flow.** Biot poroelasticity couples Darcy flow to deformation, with wells and pressure or flux boundary conditions. Partly saturated (Richards) flow acts on effective stress through Bishop's coefficient, using van Genuchten–Mualem, Brooks–Corey or Gardner retention laws. Groundwater also carries heat: the code includes heat advection by Darcy flux, thermal pressurization and shear heating. Porosity and permeability (Kozeny–Carman or power law) evolve with compaction and dilation. Hydraulic subcycling lets the mechanics take longer steps. See the [theory notes](https://geoflac.github.io/DynEarthSol/docs/theory/poromechanics).
+- **Anisotropic materials**: transversely isotropic elasticity and Maxwell viscosity about a symmetry axis set for each material, plus anisotropic permeability and thermal conductivity. This lets models use stiffness from VTI seismic models.
+- **Prescribed earthquake slip** as an eigenstrain in a thin band of elements. A source can be a single fault patch, a patch sized from magnitude and mechanism, or a USGS/SRCMOD finite-fault model. Coseismic deformation matches the Okada solution away from the band.
+- **Subduction phase changes** ported from [geoflac](https://github.com/GeoFLAC/geoflac): eclogitization, serpentinization of the mantle above subducted wet crust, chlorite-out dehydration and sediment metamorphism.
+- **Initial conditions from the [Geodynamic World Builder](https://geodynamicworldbuilder.github.io/)**: temperature, material and fault weak zones from the same world file that ASPECT reads.
+- **Conservative remeshing**: material volumes are carried across the remesh with interface reconstruction (LVIRA). Scalar fields, sensible heat and pore-fluid content are conserved, and contacts stay sharp over long deformation histories.
+- **Boundary conditions by component**: velocity, traction or free conditions for each component, in a frame attached to each side of the domain.
 - **Pseudo-transient method**, an efficient extension of [Cundall's damping scheme for dynamic relaxation](https://geoflac.github.io/des3d/docs/theory/dynamicrelaxation)
 - **Structured meshing** that will complement the default unstructured meshing with P1 elements and provide convenience in some types of models
 - **Laghost: Migration of code base to MFEM**. MFEM is an arbitrary-order finite element library for extreme-scale parallel computation. [Laghost](https://github.com/GeoFLAC/Laghost/) is an effort to build DES's main algorithm on MFEM.
