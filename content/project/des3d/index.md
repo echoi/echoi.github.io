@@ -66,7 +66,7 @@ url_video: ""
 slides: ""
 ---
 
-The main goal of this project is to improve [DES3D (Dynamic Earth Solver in 3D)](https://github.com/tan2/dynearthsol), an open-source geodynamic modeling code. in terms of the types of physical processes it can model and the speed 
+The main goal of this project is to improve [DES3D (Dynamic Earth Solver in 3D)](https://github.com/tan2/dynearthsol), an open-source geodynamic modeling code, by extending the physical processes it can model and increasing its speed.
 
 ## Performance
 
@@ -78,9 +78,11 @@ With the CUDA version, a three-dimensional model for core complex formation show
 {{< figure src="/img/GPUacceleration.png" title="Core complex model and performance on GPU relative to CPU" >}}
 [This video](https://youtu.be/zr-4HIg7_14) shows the code in action.
 
+DES can now also run with MPI on multiple CPUs, nodes and GPUs, which allows larger models. The mesh is partitioned with METIS, neighboring partitions exchange halos, and each rank uses one GPU.
+
 ## Functionality
 
-In additional to its core function to simulate large deformation in temperature-dependent elasto-visco-plastic material, we are adding other useful capabilities:
+In addition to its core function to simulate large deformation in temperature-dependent elasto-visco-plastic material, we are adding other useful capabilities:
 
 - **Rate-and-state friction law** by [Tong and Lavier (Nature Comm., 2018)](https://dx.doi.org/10.1038/s41467-018-06390-z). With this new friction law, we can better model an entire earthquake cycle as well as the consequences of its numerous repetition. Slip rate can now be measured from the strain-rate invariant, and the state evolution is controlled through the timestep.
 {{< figure src="/img/EqCycle.png" title="Earthquake cycles modeled with a rate-and-friction law implemented in DES3D" >}}
