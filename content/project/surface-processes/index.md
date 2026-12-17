@@ -69,7 +69,7 @@ Tectonic deformation builds topography, and erosion and sediment transport resha
 
 Metamorphic core complexes are domes of mid-to-lower crustal rock exhumed along large-offset, low-angle detachment faults. Some form periodic chains along the strike of the detachment, as in the Woodlark Rift of Papua New Guinea and the Cyclades of the Aegean Sea. Their domes can be elongated either parallel or perpendicular to the extension direction. Two-dimensional models cannot explain this variety.
 
-Led by [Jaeyoon Keum](/author/jykeum/), we built fully coupled 3D models of core complex formation with the geodynamic code ASPECT and the landscape evolution code FastScape ([coupling documentation](https://jaykeum.github.io/aspect-fastscape-coupling/docs/)). In these models, a brittle layer over a ductile layer is extended at 1.5 cm/yr above a 45°-dipping weak zone. The weak zone undulates along strike, either as an isolated Gaussian bump or as a periodic sinusoid, to represent an inherited structure.
+Led by [Jaeyoon Keum](/authors/jykeum/), we built fully coupled 3D models of core complex formation with the geodynamic code ASPECT and the landscape evolution code FastScape ([coupling documentation](https://jaykeum.github.io/aspect-fastscape-coupling/docs/)). In these models, a brittle layer over a ductile layer is extended at 1.5 cm/yr above a 45°-dipping weak zone. The weak zone undulates along strike, either as an isolated Gaussian bump or as a periodic sinusoid, to represent an inherited structure.
 
 {{< figure src="model-setup.jpg" title="Model setup: a 3D tectonic model of brittle and ductile layers coupled to a 2D surface-process model. The initial fault has either a Gaussian or a sinusoidal shape along strike." >}}
 
