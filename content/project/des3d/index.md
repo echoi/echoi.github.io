@@ -44,10 +44,18 @@ links:
     icon_pack: fab
     name: GeoFLAC GitHub Organization
     url: https://github.com/GeoFLAC/
-  - icon: code-branch
+  - icon: book
     icon_pack: fas
-    name: DynEarthSol
-    url: https://geoflac.github.io/DynEarthSol/
+    name: DynEarthSol manual
+    url: https://geoflac.github.io/DynEarthSol/docs/intro
+  - icon: graduation-cap
+    icon_pack: fas
+    name: Tutorials
+    url: https://geoflac.github.io/DynEarthSol/docs/category/tutorial
+  - icon: check-circle
+    icon_pack: fas
+    name: Benchmarks
+    url: https://geoflac.github.io/DynEarthSol/docs/benchmarks
   - icon: code-branch
     icon_pack: fas
     name: Laghost
@@ -66,34 +74,44 @@ url_video: ""
 slides: ""
 ---
 
-The main goal of this project is to improve [DES3D (Dynamic Earth Solver in 3D)](https://github.com/tan2/dynearthsol), an open-source geodynamic modeling code, by extending the physical processes it can model and increasing its speed.
+The main goal of this project is to improve [DES3D (Dynamic Earth Solver in 3D)](https://github.com/GeoFLAC/DynEarthSol), an open-source geodynamic modeling code, by extending the physical processes it can model and increasing its speed. DES3D, also called DynEarthSol, is an explicit Lagrangian finite element code for deforming rock in 2D and 3D. It solves momentum balance and heat transfer for elastic, viscoelastic and elasto-visco-plastic materials on unstructured triangular and tetrahedral meshes, which it rebuilds as they distort. It was built for long-term deformation of the lithosphere and now also covers earthquake cycles, quasi-static equilibrium, groundwater flow and coupled surface processes.
+
+The [online manual](https://geoflac.github.io/DynEarthSol/docs/intro) has step-by-step [tutorials](https://geoflac.github.io/DynEarthSol/docs/category/tutorial) and a set of [benchmarks](https://geoflac.github.io/DynEarthSol/docs/benchmarks) against analytical and independent solutions. The figures below are from them. Please cite [Shyu et al. (2026)](https://doi.org/10.5194/egusphere-2026-2922) for DynEarthSol v2.0 and [Choi et al. (2013)](https://doi.org/10.1002/jgrb.50148) for the original method.
 
 ## Performance
 
-DynEarthSol (DES) is multithread-parallel through OpenMP. The parallel performance scales well up to 16 threads on recent multi-core CPUs and will be tested on newer CPUs models whenever possible.
+DES runs in parallel on CPUs with OpenMP threads, and with MPI ranks that each hold part of the mesh and can span several computers. On an 8-core computer, [a 3D test model](https://geoflac.github.io/DynEarthSol/docs/tutorial/parallel) ran a time step 5.2 times faster on 8 threads and 4.4 times faster on 8 MPI ranks. The results were bit-for-bit identical in every case. MPI makes it possible to use the cores and memory of several computers for larger models.
+{{< figure src="parallel-speedup.png" title="Speedup of a time step against the number of CPU cores, for OpenMP threads, MPI ranks and mixtures of the two. From the [parallel tutorial](https://geoflac.github.io/DynEarthSol/docs/tutorial/parallel)." >}}
 
-DES has been enabled to run on NVIDIA GPUs through CUDA and then on other hardware through OpenACC. The overall parallelization is illustrated in the figure below.
+DES also runs on NVIDIA GPUs, first through CUDA and now through OpenACC, and on several GPUs with MPI. The overall parallelization is illustrated in the figure below.
 {{< figure src="/img/DES3DFlowChart.png" title="How DES3D works when using GPU" >}}
-With the CUDA version, a three-dimensional model for core complex formation showed speedup of 40-60 relative to the performance on a 16-thread CPU. The speedup varies according to the problem size, which tends to increase over the course due to mesh refinement.
+With the CUDA version, a three-dimensional model for core complex formation ran 40 to 60 times faster than on a 16-thread CPU. The speedup depends on the problem size, which tends to grow during a run because of mesh refinement.
 {{< figure src="/img/GPUacceleration.png" title="Core complex model and performance on GPU relative to CPU" >}}
 [This video](https://youtu.be/zr-4HIg7_14) shows the code in action.
-
-DES can now also run with MPI on multiple CPUs, nodes and GPUs, which allows larger models. The mesh is partitioned with METIS, neighboring partitions exchange halos, and each rank uses one GPU.
 
 ## Functionality
 
 In addition to its core function to simulate large deformation in temperature-dependent elasto-visco-plastic material, we are adding other useful capabilities:
 
-- **Rate-and-state friction law** by [Tong and Lavier (Nature Comm., 2018)](https://dx.doi.org/10.1038/s41467-018-06390-z). With this new friction law, we can better model an entire earthquake cycle as well as the consequences of its numerous repetition. Slip rate can now be measured from the strain-rate invariant, and the state evolution is controlled through the timestep.
-{{< figure src="/img/EqCycle.png" title="Earthquake cycles modeled with a rate-and-friction law implemented in DES3D" >}}
-- **Poromechanics and groundwater flow.** Biot poroelasticity couples Darcy flow to deformation, with wells and pressure or flux boundary conditions. Partly saturated (Richards) flow acts on effective stress through Bishop's coefficient, using van Genuchten–Mualem, Brooks–Corey or Gardner retention laws. Groundwater also carries heat: the code includes heat advection by Darcy flux, thermal pressurization and shear heating. Porosity and permeability (Kozeny–Carman or power law) evolve with compaction and dilation. Hydraulic subcycling lets the mechanics take longer steps. See the [theory notes](https://geoflac.github.io/DynEarthSol/docs/theory/poromechanics).
-- **Anisotropic materials**: transversely isotropic elasticity and Maxwell viscosity about a symmetry axis set for each material, plus anisotropic permeability and thermal conductivity. This lets models use stiffness from VTI seismic models.
-- **Prescribed earthquake slip** as an eigenstrain in a thin band of elements. A source can be a single fault patch, a patch sized from magnitude and mechanism, or a USGS/SRCMOD finite-fault model. Coseismic deformation matches the Okada solution away from the band.
-- **Subduction phase changes** ported from [geoflac](https://github.com/GeoFLAC/geoflac): eclogitization, serpentinization of the mantle above subducted wet crust, chlorite-out dehydration and sediment metamorphism.
-- **Initial conditions from the [Geodynamic World Builder](https://geodynamicworldbuilder.github.io/)**: temperature, material and fault weak zones from the same world file that ASPECT reads.
-- **Conservative remeshing**: material volumes are carried across the remesh with interface reconstruction (LVIRA). Scalar fields, sensible heat and pore-fluid content are conserved, and contacts stay sharp over long deformation histories.
-- **Boundary conditions by component**: velocity, traction or free conditions for each component, in a frame attached to each side of the domain.
-- **Pseudo-transient method**, an efficient extension of [Cundall's damping scheme for dynamic relaxation](https://geoflac.github.io/des3d/docs/theory/dynamicrelaxation)
+- **Long-term tectonics.** Strain-weakening plasticity, weak zones, markers and adaptive remeshing (with [MMG](https://geoflac.github.io/DynEarthSol/docs/tutorial/usingmmg)) keep faults sharp over large deformation. Tutorials cover [rifting and core complexes](https://geoflac.github.io/DynEarthSol/docs/tutorial/tectonics), [a lithospheric rift with a realistic geotherm](https://geoflac.github.io/DynEarthSol/docs/tutorial/lithospheric-rift) and [convergent wedges](https://geoflac.github.io/DynEarthSol/docs/tutorial/accretionary-wedge).
+{{< figure src="core-complex-evolution.png" title="Core complex formation with MMG remeshing: plastic strain and strain rate at 26 to 99 kyr, surface topography, relief and fault dip. From the [rifting and subduction tutorial](https://geoflac.github.io/DynEarthSol/docs/tutorial/tectonics)." >}}
+- **Subduction phase changes** ported from [geoflac](https://github.com/GeoFLAC/geoflac): eclogitization, serpentinization of the mantle above subducted wet crust, chlorite-out dehydration and sediment metamorphism ([theory](https://geoflac.github.io/DynEarthSol/docs/theory/markers-phase-changes)).
+{{< figure src="subduction-evolution.png" title="Subduction with phase changes over 5 Myr: materials with serpentinite and eclogite (left) and viscosity with isotherms (right)." >}}
+- **Initial conditions from the [Geodynamic World Builder](https://geodynamicworldbuilder.github.io/)**: temperature, material and fault weak zones from the same world file that ASPECT reads ([tutorial](https://geoflac.github.io/DynEarthSol/docs/tutorial/gwb)).
+- **Rate-and-state friction** by [Tong and Lavier (Nature Comm., 2018)](https://dx.doi.org/10.1038/s41467-018-06390-z), applied in finite-width shear zones. With global velocity scaling, one model can follow slow loading, rapid slip and recovery over an entire earthquake cycle and its repetition. Slip rate can be measured from the strain-rate invariant, and the state evolution is controlled through the timestep. See the [theory](https://geoflac.github.io/DynEarthSol/docs/theory/rate-state-friction), tutorials on [creep or earthquakes](https://geoflac.github.io/DynEarthSol/docs/tutorial/rsf-earthquake-cycles) and [slip events in a shear band](https://geoflac.github.io/DynEarthSol/docs/tutorial/rate-state-friction), and benchmarks in [simple shear](https://geoflac.github.io/DynEarthSol/docs/benchmarks/rsf-simple-shear) and [shear-band localization](https://geoflac.github.io/DynEarthSol/docs/benchmarks/shear-band-localization).
+{{< figure src="rsf-cycles-history.png" title="A thousand years of slip speed, shear stress, friction and state on a fault: velocity strengthening creeps, while velocity weakening produces repeated earthquakes. From the [earthquake-cycle tutorial](https://geoflac.github.io/DynEarthSol/docs/tutorial/rsf-earthquake-cycles)." >}}
+- **Pseudo-transient method**, an efficient extension of [Cundall's damping scheme for dynamic relaxation](https://geoflac.github.io/DynEarthSol/docs/theory/dynamicrelaxation). It iterates to mechanical equilibrium within each physical time step ([theory](https://geoflac.github.io/DynEarthSol/docs/theory/pt); tutorials on [elastic loading](https://geoflac.github.io/DynEarthSol/docs/tutorial/pt-elastic) and [Maxwell creep](https://geoflac.github.io/DynEarthSol/docs/tutorial/pt-maxwell)).
+- **Poromechanics and groundwater flow.** Biot poroelasticity couples Darcy flow to deformation, with wells and pressure or flux boundary conditions. Partly saturated (Richards) flow acts on effective stress through Bishop's coefficient, using van Genuchten–Mualem, Brooks–Corey or Gardner retention laws. Groundwater also carries heat: the code includes heat advection by Darcy flux, thermal pressurization and shear heating. Porosity and permeability (Kozeny–Carman or power law) evolve with compaction and dilation. Hydraulic subcycling lets the mechanics take longer steps. See the [theory](https://geoflac.github.io/DynEarthSol/docs/theory/poromechanics) and [more than 35 benchmarks](https://geoflac.github.io/DynEarthSol/docs/benchmarks/poromechanics): consolidation (Terzaghi, Mandel, Cryer), pumping (Theis, Hantush–Jacob), injection (Rudnicki), unsaturated infiltration, and hydrothermal convection (Elder, Horton–Rogers–Lapwood). Tutorials apply it to [consolidation](https://geoflac.github.io/DynEarthSol/docs/tutorial/consolidation), [embankment stability](https://geoflac.github.io/DynEarthSol/docs/tutorial/groundwater-slopes/embankment), [rapid drawdown](https://geoflac.github.io/DynEarthSol/docs/tutorial/groundwater-slopes/drawdown), slides triggered by [pore pressure](https://geoflac.github.io/DynEarthSol/docs/tutorial/groundwater-slopes/slope) and [rainfall](https://geoflac.github.io/DynEarthSol/docs/tutorial/groundwater-slopes/rainfall), and [land subsidence from seasonal pumping](https://geoflac.github.io/DynEarthSol/docs/tutorial/groundwater-slopes/regional).
+{{< figure src="mandel-benchmark.png" title="Mandel consolidation under a rigid plate: pore-pressure histories and profiles from DES match the analytical solution, and the error decreases with the time step. From the [Mandel benchmark](https://geoflac.github.io/DynEarthSol/docs/benchmarks/poromechanics/poroelastic-consolidation/mandel)." >}}
+- **Anisotropic materials**: transversely isotropic elasticity and Maxwell viscosity about a symmetry axis set for each material, plus anisotropic permeability and thermal conductivity. This lets models use stiffness from VTI seismic models ([user guide](https://geoflac.github.io/DynEarthSol/docs/user-guide/anisotropy)).
+- **Prescribed earthquake slip** as an eigenstrain in a thin band of elements. A source can be a single fault patch, a patch sized from magnitude and mechanism, or a USGS/SRCMOD finite-fault model ([theory](https://geoflac.github.io/DynEarthSol/docs/theory/prescribed-slip), [user guide](https://geoflac.github.io/DynEarthSol/docs/user-guide/prescribed-slip)). Benchmarks compare it with [Okada's solution](https://geoflac.github.io/DynEarthSol/docs/benchmarks/prescribed-slip-okada) and PyLith, [layered crust](https://geoflac.github.io/DynEarthSol/docs/benchmarks/prescribed-slip-layered) and [viscoelastic relaxation](https://geoflac.github.io/DynEarthSol/docs/benchmarks/prescribed-slip-maxwell).
+{{< figure src="okada-benchmark.png" title="Surface displacement from prescribed strike slip and thrust on a buried fault: Okada's solution, DES on a 1 km mesh, and their difference (about 2%). From the [Okada benchmark](https://geoflac.github.io/DynEarthSol/docs/benchmarks/prescribed-slip-okada)." >}}
+- **Conservative remeshing**: material volumes are carried across the remesh with interface reconstruction (LVIRA). Scalar fields, sensible heat and pore-fluid content are conserved, and contacts stay sharp over long deformation histories ([theory](https://geoflac.github.io/DynEarthSol/docs/theory/remeshing)).
+- **Boundary conditions by component**: velocity, traction or free conditions for each component, in a frame attached to each side of the domain ([user guide](https://geoflac.github.io/DynEarthSol/docs/usage/boundaryconditions)).
+- **Coupling with surface processes**: two-way coupling with the landscape evolution model goSPL adds river incision, sediment transport and deposition ([tutorial](https://geoflac.github.io/DynEarthSol/docs/tutorial/couplinggospl); see also [Coupled tectonics and surface processes](/project/surface-processes/)).
 - **Structured meshing** that will complement the default unstructured meshing with P1 elements and provide convenience in some types of models
 - **Laghost: Migration of code base to MFEM**. MFEM is an arbitrary-order finite element library for extreme-scale parallel computation. [Laghost](https://github.com/GeoFLAC/Laghost/) is an effort to build DES's main algorithm on MFEM.
 
+## Benchmarks
+
+Every [benchmark](https://geoflac.github.io/DynEarthSol/docs/benchmarks) runs DES on a problem with a known answer and reports how close DES comes and where the comparison stops. Each one links to its input files. Besides the poromechanics, rate-and-state and prescribed-slip benchmarks above, they include an [elastoplastic oedometer test](https://geoflac.github.io/DynEarthSol/docs/benchmarks/oedometer), [Maxwell stress build-up](https://geoflac.github.io/DynEarthSol/docs/benchmarks/maxwell-relaxation), the [Kirsch](https://geoflac.github.io/DynEarthSol/docs/benchmarks/mechanics/kirsch) and [Salençon](https://geoflac.github.io/DynEarthSol/docs/benchmarks/mechanics/salencon) solutions for openings, and [half-space cooling](https://geoflac.github.io/DynEarthSol/docs/benchmarks/half-space-cooling). Regression tests compare every field with stored results to catch unintended changes.
