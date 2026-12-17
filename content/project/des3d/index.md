@@ -85,6 +85,7 @@ DES runs in parallel on CPUs with OpenMP threads, and with MPI ranks that each h
 
 DES also runs on NVIDIA GPUs, first through CUDA and now through OpenACC, and on several GPUs with MPI. One C++ source builds for both CPUs and GPUs. The CPU controls the run, while the compute-intensive kernels of each time step run on the GPU, such as the temperature, strain-rate, stress, force and velocity updates. With unified memory, the data stay on the GPU during the main loop, so little is copied between CPU and GPU. Remeshing is split between the two. The CPU builds the new mesh, and the GPU finds nearest neighbors and interpolates the fields onto the new mesh ([Shyu et al., 2026](https://doi.org/10.5194/egusphere-2026-2922)).
 With the CUDA version, a three-dimensional model for core complex formation ran 40 to 60 times faster than on a 16-thread CPU. The speedup depends on the problem size, which tends to grow during a run because of mesh refinement.
+In the benchmarks for DES v2.0, the baseline is a full 72-core NVIDIA Grace CPU, a high-end processor, not a typical workstation CPU. Against it, an NVIDIA H100 GPU ran whole models up to about 3.3 times faster and individual time steps up to about 4 times faster, with up to 5 million elements ([Shyu et al., 2026](https://doi.org/10.5194/egusphere-2026-2922)).
 {{< figure src="/img/GPUacceleration.png" title="Core complex model and performance on GPU relative to CPU" >}}
 [This video](https://youtu.be/zr-4HIg7_14) shows the code in action.
 
