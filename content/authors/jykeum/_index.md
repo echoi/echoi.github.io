@@ -14,7 +14,7 @@ role: Post-doctoral Fellow
 
 # Organizations/Affiliations
 organizations:
-- name: Gyeongsang National University, South Korea
+- name: Kangwon National University, South Korea
 
 # Short bio (displayed in user profile at end of posts)
 bio: 
@@ -37,7 +37,7 @@ education:
 social:
 - icon: envelope
   icon_pack: fas
-  link: "mailto:jkeum@memphis.edu" 
+  link: "mailto:jaeyoon.keum@kangwon.ac.kr" 
 
 # Enter email to display Gravatar (if Gravatar enabled in Config)
 email: ""
